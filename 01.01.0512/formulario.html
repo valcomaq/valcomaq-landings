@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Solicitar información · Valcomaq</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.gracias { background: var(--blanco); border: 1px solid var(--borde); border-left: 4px solid var(--ok); padding: 24px 20px; border-radius: 4px; }
+.gracias h1 { color: var(--ok); font-size: 22px; margin-bottom: 10px; }
+.gracias p { color: var(--gris-oscuro); font-size: 16px; margin-bottom: 10px; }
+.gracias-botones { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.gracias-botones .btn-wa { background: #1fa855; }
+@media (min-width: 600px) { .gracias-botones { flex-direction: row; } .gracias-botones .btn { flex: 1; } }
+.trampa { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+</style>
 </head>
 <body>
 
@@ -18,43 +27,35 @@
 <main class="container">
   <div class="form-wrap">
 
-    <div class="form-intro">
+    <div class="form-intro" id="intro">
       <h1>Solicitar información</h1>
-      <p>Rellena los datos y un comercial te contactará en menos de 24 horas laborables.</p>
+      <p>Déjanos tus datos y un comercial te contactará lo antes posible.</p>
     </div>
 
-    <div id="msgOk" class="mensaje ok" style="display:none;">Gracias. Hemos recibido tu solicitud.</div>
-    <div id="msgError" class="mensaje error" style="display:none;">Hubo un problema al enviar. Inténtalo de nuevo.</div>
+    <div id="gracias" class="gracias" style="display:none;" role="status">
+      <h1>¡Gracias! Hemos recibido tu solicitud</h1>
+      <p>Un comercial te llamará en breve. Te hemos enviado también un correo con los datos de la máquina.</p>
+      <p>¿Prefieres no esperar? Habla ya con nosotros:</p>
+      <div class="gracias-botones">
+        <a class="btn" href="tel:+34670331143">Llamar · 670 33 11 43</a>
+        <a class="btn btn-wa" id="btnWhatsApp" href="https://wa.me/34670331143" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      </div>
+    </div>
+    <div id="msgError" class="mensaje error" style="display:none;">Hubo un problema al enviar. Inténtalo de nuevo o llámanos al <a href="tel:+34670331143">670 33 11 43</a>.</div>
 
     <form id="formContacto">
       <input type="hidden" name="maquina" id="maquina" value="">
       <input type="hidden" name="fecha" id="fecha" value="">
+      <div class="trampa" aria-hidden="true"><label>No rellenar este campo <input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
 
       <div class="campo"><label>Nombre y apellidos <span class="obligatorio">*</span></label>
-        <input type="text" name="nombre" required></div>
+        <input type="text" name="nombre" required autocomplete="name"></div>
       <div class="campo"><label>Empresa</label>
-        <input type="text" name="empresa"></div>
+        <input type="text" name="empresa" autocomplete="organization"></div>
       <div class="campo"><label>Teléfono <span class="obligatorio">*</span></label>
-        <input type="tel" name="telefono" required></div>
+        <input type="tel" name="telefono" required autocomplete="tel"></div>
       <div class="campo"><label>Email <span class="obligatorio">*</span></label>
-        <input type="email" name="email" required></div>
-      <div class="campo"><label>¿Para qué uso vas a destinar la máquina? <span class="obligatorio">*</span></label>
-        <textarea name="uso_previsto" required></textarea></div>
-      <div class="campo"><label>¿Dispones del presupuesto ahora mismo? <span class="obligatorio">*</span></label>
-        <div class="radio-grupo">
-          <label><input type="radio" name="presupuesto" value="Sí, dispongo" required> Sí, dispongo</label>
-          <label><input type="radio" name="presupuesto" value="Necesito financiación"> Necesito financiación</label>
-          <label><input type="radio" name="presupuesto" value="Aún no"> Aún no</label>
-        </div></div>
-      <div class="campo"><label>¿En qué plazo necesitas la máquina? <span class="obligatorio">*</span></label>
-        <select name="plazo" required>
-          <option value="">Selecciona</option>
-          <option>Inmediato (menos de 15 días)</option>
-          <option>Corto (1 mes)</option>
-          <option>Medio (2-3 meses)</option>
-          <option>Largo (más de 3 meses)</option>
-          <option>Solo estoy informándome</option>
-        </select></div>
+        <input type="email" name="email" required autocomplete="email"></div>
       <div class="campo"><label>¿Has comprado maquinaria de segunda mano antes? <span class="obligatorio">*</span></label>
         <div class="radio-grupo">
           <label><input type="radio" name="experiencia" value="Sí" required> Sí</label>
@@ -83,30 +84,49 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxx1MXYOc6Wn5qEbgKX6S60OHOD_c_dlJroYbrI6IZw8Fb98stgd-yVXSNiUjA0EI2cg/exec";
+  const OFERTA = null;
+  const MAQUINA = {"nombre":"Torno PINACHO L1 200 x 1150 mm","precio":"6.900 €","resumen":["Marca/Modelo: ** PINACHO L1 200","Tipo de máquina: ** Torno paralelo","Distancia entre puntos: ** 1.150 mm","Diámetro admitido sobre bancada: ** 400 mm","Diámetro admitido sobre escote: ** 640 mm","Diámetro admitido sobre carro transversal: ** 215 mm"]};
   const params = new URLSearchParams(window.location.search);
-  document.getElementById("maquina").value = params.get("maquina") || "01.01.0512";
+  const SKU = params.get("maquina") || "01.01.0512";
+  document.getElementById("maquina").value = SKU;
   document.getElementById("fecha").value = new Date().toISOString();
 
   const form = document.getElementById("formContacto");
   const btn = document.getElementById("btnEnviar");
-  const msgOk = document.getElementById("msgOk");
   const msgError = document.getElementById("msgError");
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    msgOk.style.display = "none"; msgError.style.display = "none";
+    msgError.style.display = "none";
     btn.disabled = true; btn.textContent = "Enviando...";
     try {
-      const resp = await fetch(SCRIPT_URL, { method: "POST", body: new FormData(form) });
+      const datos = new FormData(form);
+      // Contexto de la máquina para los correos (equipo y cliente)
+      datos.set("maquina_nombre", MAQUINA.nombre);
+      datos.set("precio_landing", MAQUINA.precio);
+      datos.set("resumen", MAQUINA.resumen.join("\n"));
+      datos.set("url_landing", new URL("index.html", location.href).href.replace(/index\.html$/, ""));
+      // Mientras la oferta está vigente, el lead queda marcado (columna Comentarios del Sheet de leads)
+      if (OFERTA && Date.now() < Date.parse(OFERTA.fin)) {
+        datos.set("oferta", OFERTA.texto);
+        datos.set("comentarios", "[" + OFERTA.texto + "] " + (datos.get("comentarios") || ""));
+      }
+      const resp = await fetch(SCRIPT_URL, { method: "POST", body: datos });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
-      msgOk.style.display = "block"; form.reset();
+      // Pantalla de gracias: el formulario desaparece y se ofrece llamar / WhatsApp
+      const quien = MAQUINA.nombre ? MAQUINA.nombre + " (Ref. " + SKU + ")" : "la máquina Ref. " + SKU;
+      document.getElementById("btnWhatsApp").href =
+        "https://wa.me/34670331143?text=" + encodeURIComponent("Hola, me interesa " + quien);
+      form.style.display = "none";
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("gracias").style.display = "block";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       console.error(err); msgError.style.display = "block";
-    } finally {
       btn.disabled = false; btn.textContent = "Enviar solicitud";
     }
   });
 </script>
+
 </body>
 </html>
