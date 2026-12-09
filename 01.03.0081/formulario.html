@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solicitar información · Valcomaq</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.gracias { background: var(--blanco); border: 1px solid var(--borde); border-left: 4px solid var(--ok); padding: 24px 20px; border-radius: 4px; }
+.gracias h1 { color: var(--ok); font-size: 22px; margin-bottom: 10px; }
+.gracias p { color: var(--gris-oscuro); font-size: 16px; margin-bottom: 10px; }
+.gracias-botones { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.gracias-botones .btn-wa { background: #1fa855; }
+@media (min-width: 600px) { .gracias-botones { flex-direction: row; } .gracias-botones .btn { flex: 1; } }
+.trampa { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo-link" href="index.html" aria-label="Valcomaq"><img class="logo-img" src="logo.jpg" alt="Valcomaq"></a>
+    <div class="header-tag">Maquinaria industrial de ocasión</div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="form-wrap">
+
+    <div class="form-intro" id="intro">
+      <h1>Solicitar información</h1>
+      <p>Déjanos tus datos y un comercial te contactará lo antes posible.</p>
+    </div>
+
+    <div id="gracias" class="gracias" style="display:none;" role="status">
+      <h1>¡Gracias! Hemos recibido tu solicitud</h1>
+      <p>Un comercial te llamará en breve. Te hemos enviado también un correo con los datos de la máquina.</p>
+      <p>¿Prefieres no esperar? Habla ya con nosotros:</p>
+      <div class="gracias-botones">
+        <a class="btn" href="tel:+34670331143">Llamar · 670 33 11 43</a>
+        <a class="btn btn-wa" id="btnWhatsApp" href="https://wa.me/34670331143" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      </div>
+    </div>
+    <div id="msgError" class="mensaje error" style="display:none;">Hubo un problema al enviar. Inténtalo de nuevo o llámanos al <a href="tel:+34670331143">670 33 11 43</a>.</div>
+
+    <form id="formContacto">
+      <input type="hidden" name="maquina" id="maquina" value="">
+      <input type="hidden" name="fecha" id="fecha" value="">
+      <div class="trampa" aria-hidden="true"><label>No rellenar este campo <input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="campo"><label>Nombre y apellidos <span class="obligatorio">*</span></label>
+        <input type="text" name="nombre" required autocomplete="name"></div>
+      <div class="campo"><label>Empresa</label>
+        <input type="text" name="empresa" autocomplete="organization"></div>
+      <div class="campo"><label>Teléfono <span class="obligatorio">*</span></label>
+        <input type="tel" name="telefono" required autocomplete="tel"></div>
+      <div class="campo"><label>Email <span class="obligatorio">*</span></label>
+        <input type="email" name="email" required autocomplete="email"></div>
+      <div class="campo"><label>¿Has comprado maquinaria de segunda mano antes? <span class="obligatorio">*</span></label>
+        <div class="radio-grupo">
+          <label><input type="radio" name="experiencia" value="Sí" required> Sí</label>
+          <label><input type="radio" name="experiencia" value="No"> No</label>
+        </div></div>
+      <div class="campo"><label>¿Dispones de medios de descarga propios? <span class="obligatorio">*</span></label>
+        <select name="medios_descarga" required>
+          <option value="">Selecciona una opción</option>
+          <option>Sí</option>
+          <option>No</option>
+          <option>No sé si serán suficientes</option>
+        </select></div>
+      <div class="campo"><label>Comentarios (opcional)</label>
+        <textarea name="comentarios"></textarea></div>
+
+      <div class="form-submit">
+        <button type="submit" class="btn" id="btnEnviar">Enviar solicitud</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer class="footer">
+  Valcomaq · <a href="mailto:info@valcomaq.com">info@valcomaq.com</a>
+</footer>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxx1MXYOc6Wn5qEbgKX6S60OHOD_c_dlJroYbrI6IZw8Fb98stgd-yVXSNiUjA0EI2cg/exec";
+  const OFERTA = null;
+  const MAQUINA = {"nombre":"Taladro de Columna ERLO TSR 32","precio":"3.500 €","resumen":["Marca/Modelo: ERLO TSR 32","Tipo de máquina: Taladro de columna con cabezal de engranajes","Avances: Automáticos","Velocidades del cabezal: 45 - 1.420 rpm","Accesorios: Portabrocas y protección","Estado general: Buen estado"]};
+  const params = new URLSearchParams(window.location.search);
+  const SKU = params.get("maquina") || "01.03.0081";
+  document.getElementById("maquina").value = SKU;
+  document.getElementById("fecha").value = new Date().toISOString();
+
+  const form = document.getElementById("formContacto");
+  const btn = document.getElementById("btnEnviar");
+  const msgError = document.getElementById("msgError");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msgError.style.display = "none";
+    btn.disabled = true; btn.textContent = "Enviando...";
+    try {
+      const datos = new FormData(form);
+      // Contexto de la máquina para los correos (equipo y cliente)
+      datos.set("maquina_nombre", MAQUINA.nombre);
+      datos.set("precio_landing", MAQUINA.precio);
+      datos.set("resumen", MAQUINA.resumen.join("\n"));
+      datos.set("url_landing", new URL("index.html", location.href).href.replace(/index\.html$/, ""));
+      // Mientras la oferta está vigente, el lead queda marcado (columna Comentarios del Sheet de leads)
+      if (OFERTA && Date.now() < Date.parse(OFERTA.fin)) {
+        datos.set("oferta", OFERTA.texto);
+        datos.set("comentarios", "[" + OFERTA.texto + "] " + (datos.get("comentarios") || ""));
+      }
+      const resp = await fetch(SCRIPT_URL, { method: "POST", body: datos });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      // Pantalla de gracias: el formulario desaparece y se ofrece llamar / WhatsApp
+      const quien = MAQUINA.nombre ? MAQUINA.nombre + " (Ref. " + SKU + ")" : "la máquina Ref. " + SKU;
+      document.getElementById("btnWhatsApp").href =
+        "https://wa.me/34670331143?text=" + encodeURIComponent("Hola, me interesa " + quien);
+      form.style.display = "none";
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("gracias").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      console.error(err); msgError.style.display = "block";
+      btn.disabled = false; btn.textContent = "Enviar solicitud";
+    }
+  });
+</script>
+
+</body>
+</html>
